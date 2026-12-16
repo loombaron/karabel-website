@@ -43,7 +43,7 @@ var TRANSLATIONS = {
     submitBtn: "Send Message",
     formStatusSending: "Sending your inquiry...",
     formStatusSent: "Message sent! Our team will get back to you shortly.",
-    formStatusError: "Something went wrong. Please email estebanlifich@gmail.com directly.",
+    formStatusError: "Something went wrong. Please email karabelmedia@gmail.com directly.",
     footerCopy: "© 2026 Karabel Digital Marketing Agency. All rights reserved."
   },
   es: {
@@ -88,7 +88,7 @@ var TRANSLATIONS = {
     submitBtn: "Enviar Mensaje",
     formStatusSending: "Enviando tu consulta...",
     formStatusSent: "¡Mensaje enviado! Nuestro equipo te responderá a la brevedad.",
-    formStatusError: "Hubo un error al enviar. Por favor escribinos directo a estebanlifich@gmail.com.",
+    formStatusError: "Hubo un error al enviar. Por favor escribinos directo a karabelmedia@gmail.com.",
     footerCopy: "© 2026 Karabel Agencia de Marketing Digital. Todos los derechos reservados."
   },
   zh: {
@@ -133,7 +133,7 @@ var TRANSLATIONS = {
     submitBtn: "发送消息",
     formStatusSending: "正在发送您的咨询...",
     formStatusSent: "消息已发送！我们的团队将尽快与您联系。",
-    formStatusError: "发送失败，请直接发送邮件至 estebanlifich@gmail.com。",
+    formStatusError: "发送失败，请直接发送邮件至 karabelmedia@gmail.com。",
     footerCopy: "© 2026 Karabel 数字营销机构。保留所有权利。"
   }
 };
