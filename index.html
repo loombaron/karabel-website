@@ -188,7 +188,12 @@
           </div>
         </div>
 
-        <form id="contactForm" class="contact-form">
+        <form id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="contact-form">
+          <input type="hidden" name="form-name" value="contact" />
+          <p hidden>
+            <label>Don’t fill this out if you’re human: <input name="bot-field" /></label>
+          </p>
+
           <div class="form-group">
             <label for="nameInput" data-i18n="labelName">Full Name</label>
             <input id="nameInput" name="name" type="text" required />
@@ -219,23 +224,4 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <a href="#top" class="brand brand-footer">
-        <svg class="brand-logo" width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="karabelGradFooter" x1="5.5" y1="16" x2="26.5" y2="10.5" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#00F52A" />
-              <stop offset="52%" stop-color="#00D2A8" />
-              <stop offset="100%" stop-color="#00B4FF" />
-            </linearGradient>
-          </defs>
-          <circle cx="16" cy="16" r="14.5" fill="#07090F" stroke="#18202C" stroke-width="1.2" />
-          <polygon points="5.5,15.5 19,6.2 26.5,10.2 19,14.5 19.5,22.8" fill="url(#karabelGradFooter)" />
-        </svg>
-        <span class="brand-text">Karabel</span>
-      </a>
-      <span data-i18n="footerCopy">© 2026 Karabel Digital Marketing Agency. All rights reserved.</span>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
-</body>
-</html>
+        <svg class="brand-logo" width="26" height

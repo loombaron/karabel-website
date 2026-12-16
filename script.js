@@ -41,7 +41,9 @@ var TRANSLATIONS = {
     labelCompany: "Company / Website",
     labelMessage: "How Can Karabel Help?",
     submitBtn: "Send Message",
-    formStatusSent: "Opening your email client to send your inquiry to estebanlifich@gmail.com...",
+    formStatusSending: "Sending your inquiry...",
+    formStatusSent: "Message sent! Our team will get back to you shortly.",
+    formStatusError: "Something went wrong. Please email estebanlifich@gmail.com directly.",
     footerCopy: "© 2026 Karabel Digital Marketing Agency. All rights reserved."
   },
   es: {
@@ -84,7 +86,9 @@ var TRANSLATIONS = {
     labelCompany: "Empresa / Sitio Web",
     labelMessage: "¿Cómo Puede Ayudarte Karabel?",
     submitBtn: "Enviar Mensaje",
-    formStatusSent: "Abriendo tu cliente de correo para enviar tu consulta a estebanlifich@gmail.com...",
+    formStatusSending: "Enviando tu consulta...",
+    formStatusSent: "¡Mensaje enviado! Nuestro equipo te responderá a la brevedad.",
+    formStatusError: "Hubo un error al enviar. Por favor escribinos directo a estebanlifich@gmail.com.",
     footerCopy: "© 2026 Karabel Agencia de Marketing Digital. Todos los derechos reservados."
   },
   zh: {
@@ -127,7 +131,9 @@ var TRANSLATIONS = {
     labelCompany: "公司 / 网站",
     labelMessage: "Karabel 可以如何为您提供帮助？",
     submitBtn: "发送消息",
-    formStatusSent: "正在打开您的邮件客户端，将咨询发送至 estebanlifich@gmail.com...",
+    formStatusSending: "正在发送您的咨询...",
+    formStatusSent: "消息已发送！我们的团队将尽快与您联系。",
+    formStatusError: "发送失败，请直接发送邮件至 estebanlifich@gmail.com。",
     footerCopy: "© 2026 Karabel 数字营销机构。保留所有权利。"
   }
 };
@@ -157,32 +163,39 @@ function setLang(lang) {
 
 function sendContact(event) {
   event.preventDefault();
-  var name = document.getElementById("nameInput").value.trim();
-  var email = document.getElementById("emailInput").value.trim();
+  var form = document.getElementById("contactForm");
+  var statusEl = document.getElementById("formStatus");
   var company = document.getElementById("companyInput").value.trim();
-  var message = document.getElementById("messageInput").value.trim();
   var lang = document.documentElement.lang || "en";
   var dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
-  if (typeof gtag === "function") {
-    gtag("event", "generate_lead", {
-      event_category: "Contact",
-      event_label: "Send Message Button",
-      language: lang,
-      has_company: company ? "yes" : "no"
+  statusEl.textContent = dict.formStatusSending;
+
+  var formData = new FormData(form);
+
+  fetch("/", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(formData).toString()
+  })
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      if (typeof gtag === "function") {
+        gtag("event", "generate_lead", {
+          event_category: "Contact",
+          event_label: "Send Message Button",
+          language: lang,
+          has_company: company ? "yes" : "no"
+        });
+      }
+      statusEl.textContent = dict.formStatusSent;
+      form.reset();
+    })
+    .catch(function () {
+      statusEl.textContent = dict.formStatusError;
     });
-  }
-
-  var subject = encodeURIComponent("Karabel Website Inquiry — " + name);
-  var body = encodeURIComponent(
-    "Name: " + name + "\n" +
-    "Email: " + email + "\n" +
-    (company ? "Company: " + company + "\n" : "") +
-    "\nProject Details:\n" + message
-  );
-
-  document.getElementById("formStatus").textContent = dict.formStatusSent;
-  window.location.href = "mailto:estebanlifich@gmail.com?subject=" + subject + "&body=" + body;
 }
 
 document.addEventListener("DOMContentLoaded", function () {
