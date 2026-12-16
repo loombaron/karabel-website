@@ -164,6 +164,15 @@ function sendContact(event) {
   var lang = document.documentElement.lang || "en";
   var dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
+  if (typeof gtag === "function") {
+    gtag("event", "generate_lead", {
+      event_category: "Contact",
+      event_label: "Send Message Button",
+      language: lang,
+      has_company: company ? "yes" : "no"
+    });
+  }
+
   var subject = encodeURIComponent("Karabel Website Inquiry — " + name);
   var body = encodeURIComponent(
     "Name: " + name + "\n" +
