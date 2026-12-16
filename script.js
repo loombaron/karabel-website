@@ -162,14 +162,19 @@ function setLang(lang) {
 }
 
 function sendContact(event) {
-  event.preventDefault();
+  if (event) {
+    event.preventDefault();
+  }
   var form = document.getElementById("contactForm");
   var statusEl = document.getElementById("formStatus");
-  var company = document.getElementById("companyInput").value.trim();
+  var companyInput = document.getElementById("companyInput");
+  var company = companyInput ? companyInput.value.trim() : "";
   var lang = document.documentElement.lang || "en";
   var dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
-  statusEl.textContent = dict.formStatusSending;
+  if (statusEl) {
+    statusEl.textContent = dict.formStatusSending;
+  }
 
   var formData = new FormData(form);
 
@@ -190,24 +195,29 @@ function sendContact(event) {
           has_company: company ? "yes" : "no"
         });
       }
-      statusEl.textContent = dict.formStatusSent;
+      if (statusEl) {
+        statusEl.textContent = dict.formStatusSent;
+      }
       form.reset();
     })
     .catch(function () {
-      statusEl.textContent = dict.formStatusError;
+      if (statusEl) {
+        statusEl.textContent = dict.formStatusError;
+      }
     });
 }
 
-document.addEventListener("DOMContentLoaded", function () {
+function initSite() {
   var langButtons = document.querySelectorAll(".lang-btn");
   for (var i = 0; i < langButtons.length; i++) {
     langButtons[i].addEventListener("click", function () {
       setLang(this.getAttribute("data-lang"));
     });
   }
+}
 
-  var contactForm = document.getElementById("contactForm");
-  if (contactForm) {
-    contactForm.addEventListener("submit", sendContact);
-  }
-});
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initSite);
+} else {
+  initSite();
+}
