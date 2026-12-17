@@ -6,6 +6,28 @@
   <title data-i18n="pageTitle">Karabel — Digital Marketing &amp; Paid Search Agency</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='5.5' y1='16' x2='26.5' y2='10.5' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%2300F52A'/%3E%3Cstop offset='52%25' stop-color='%2300D2A8'/%3E%3Cstop offset='100%25' stop-color='%2300B4FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='%2307090F'/%3E%3Cpolygon points='5.5,15.5 19,6.2 26.5,10.2 19,14.5 19.5,22.8' fill='url(%23g)'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .diamond-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .diamond-link:hover {
+      transform: scale(1.16) rotate(6deg);
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.85));
+    }
+  </style>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-F527CE1F1W"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -18,20 +40,39 @@
   <div class="brand-top-bar" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand">
-        <svg class="brand-logo" width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="karabelGradHeader" x1="5.5" y1="16" x2="26.5" y2="10.5" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#00F52A" />
-              <stop offset="52%" stop-color="#00D2A8" />
-              <stop offset="100%" stop-color="#00B4FF" />
-            </linearGradient>
-          </defs>
-          <circle cx="16" cy="16" r="14.5" fill="#07090F" stroke="#18202C" stroke-width="1.2" />
-          <polygon points="5.5,15.5 19,6.2 26.5,10.2 19,14.5 19.5,22.8" fill="url(#karabelGradHeader)" />
-        </svg>
-        <span class="brand-text">Karabel</span>
-      </a>
+      <div class="brand-group">
+        <a href="#top" class="brand">
+          <svg class="brand-logo" width="34" height="34" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="karabelGradHeader" x1="5.5" y1="16" x2="26.5" y2="10.5" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00F52A" />
+                <stop offset="52%" stop-color="#00D2A8" />
+                <stop offset="100%" stop-color="#00B4FF" />
+              </linearGradient>
+            </defs>
+            <circle cx="16" cy="16" r="14.5" fill="#07090F" stroke="#18202C" stroke-width="1.2" />
+            <polygon points="5.5,15.5 19,6.2 26.5,10.2 19,14.5 19.5,22.8" fill="url(#karabelGradHeader)" />
+          </svg>
+          <span class="brand-text">Karabel</span>
+        </a>
+
+        <a
+          href="index2.html"
+          class="diamond-link"
+          aria-label="Open animation"
+          title="Open animation"
+          onclick="if (typeof gtag === 'function') { gtag('event', 'diamond_click', { event_category: 'engagement', event_label: 'header_diamond_button', link_url: 'index2.html' }); }"
+        >
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <polygon points="4,12 10,5 16,12" fill="#A5F3FC" stroke="#E0F2FE" stroke-width="0.6" />
+            <polygon points="10,5 22,5 16,12" fill="#67E8F9" stroke="#E0F2FE" stroke-width="0.6" />
+            <polygon points="22,5 28,12 16,12" fill="#22D3EE" stroke="#E0F2FE" stroke-width="0.6" />
+            <polygon points="4,12 16,12 16,28" fill="#06B6D4" stroke="#BAE6FD" stroke-width="0.6" />
+            <polygon points="16,12 28,12 16,28" fill="#0284C7" stroke="#BAE6FD" stroke-width="0.6" />
+          </svg>
+        </a>
+      </div>
+
       <nav class="main-nav" aria-label="Primary navigation">
         <a href="#services" data-i18n="navServices">Services</a>
         <a href="#approach" data-i18n="navApproach">Approach</a>

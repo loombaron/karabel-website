@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karabel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #060a0f;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .scene-wrapper {
+      width: 100%;
+      max-width: 960px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      background: #070d14;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: #070d14;
+      border-top: 1px solid rgba(45, 212, 191, 0.14);
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      border: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #00e676, #00b8d4);
+      color: #05131a;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid rgba(45, 212, 191, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="scene-wrapper">
+    <canvas id="scene" width="960" height="540"></canvas>
+    <div class="controls">
+      <a href="index.html" class="btn btn-secondary">← Volver</a>
+      <button id="replayBtn" class="btn btn-primary">Ver de nuevo</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const replayBtn = document.getElementById('replayBtn');
+
+    let t = 0;
+    let lastTime = 0;
+    let animationId = null;
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    function resetAnimation() {
+      t = 0;
+      lastTime = performance.now();
+      if (!animationId) {
+        animationId = requestAnimationFrame(loop);
+      }
+    }
+
+    replayBtn.addEventListener('click', resetAnimation);
+
+    // Polígono facetado (efecto 3D low-poly estilo isologo Karabel)
+    function drawFacet(points, fillStyle, edgeColor = 'rgba(167, 243, 208, 0.28)', lineWidth = 1) {
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i][0], points[i][1]);
+      }
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      if (edgeColor) {
+        ctx.strokeStyle = edgeColor;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+    }
+
+    function drawSkyAndSea(time) {
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.68);
+      sky.addColorStop(0, '#05080f');
+      sky.addColorStop(0.55, '#091521');
+      sky.addColorStop(1, '#0e2938');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H * 0.68);
+
+      // Luna
+      ctx.save();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
+      ctx.shadowBlur = 28;
+      ctx.beginPath();
+      ctx.arc(760, 105, 32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Estrellas
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
+      const stars = [
+        [90, 60], [180, 95], [270, 48], [390, 82], [480, 40],
+        [560, 110], [640, 58], [860, 75], [890, 140], [130, 135]
+      ];
+      stars.forEach(([sx, sy], i) => {
+        const pulse = 1 + Math.sin(time * 2 + i) * 0.35;
+        ctx.beginPath();
+        ctx.arc(sx, sy, pulse, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Mar
+      const sea = ctx.createLinearGradient(0, H * 0.64, 0, H);
+      sea.addColorStop(0, '#0b3545');
+      sea.addColorStop(1, '#040e16');
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, H * 0.64, W, H * 0.36);
+
+      // Olas suaves
+      ctx.strokeStyle = 'rgba(45, 212, 191, 0.16)';
+      ctx.lineWidth = 2;
+      for (let row = 0; row < 4; row++) {
+        ctx.beginPath();
+        const yBase = H * 0.68 + row * 28;
+        for (let x = 0; x <= W; x += 24) {
+          const y = yBase + Math.sin(x * 0.02 + time * 1.8 + row) * 4;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function drawDiamond(x, y, size, rotation = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.75)';
+      ctx.shadowBlur = 14;
+
+      drawFacet(
+        [[-size * 0.5, -size * 0.15], [-size * 0.25, -size * 0.55], [0, -size * 0.15]],
+        '#a5f3fc',
+        'rgba(224, 242, 254, 0.9)',
+        0.9
+      );
+      drawFacet(
+        [[-size * 0.25, -size * 0.55], [size * 0.25, -size * 0.55], [0, -size * 0.15]],
+        '#67e8f9',
+        'rgba(224, 242, 254, 0.9)',
+        0.9
+      );
+      drawFacet(
+        [[size * 0.25, -size * 0.55], [size * 0.5, -size * 0.15], [0, -size * 0.15]],
+        '#22d3ee',
+        'rgba(224, 242, 254, 0.85)',
+        0.9
+      );
+      drawFacet(
+        [[-size * 0.5, -size * 0.15], [0, -size * 0.15], [0, size * 0.6]],
+        '#06b6d4',
+        'rgba(186, 230, 253, 0.7)',
+        0.9
+      );
+      drawFacet(
+        [[0, -size * 0.15], [size * 0.5, -size * 0.15], [0, size * 0.6]],
+        '#0284c7',
+        'rgba(186, 230, 253, 0.7)',
+        0.9
+      );
+
+      ctx.restore();
+    }
+
+    function drawTreasureChest(x, y, time, emergeProgress, openProgress) {
+      if (emergeProgress <= 0) return;
+
+      ctx.save();
+      const floatY = Math.sin(time * 2.8) * 3;
+      const offsetY = (1 - emergeProgress) * 58;
+      ctx.translate(x, y + offsetY + floatY);
+
+      if (openProgress > 0) {
+        const glow = ctx.createRadialGradient(0, -18, 6, 0, -28, 72);
+        glow.addColorStop(0, `rgba(103, 232, 249, ${0.58 * openProgress})`);
+        glow.addColorStop(0.55, `rgba(0, 230, 118, ${0.28 * openProgress})`);
+        glow.addColorStop(1, 'rgba(0, 230, 118, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, -26, 72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Base del cofre
+      ctx.fillStyle = '#5c3317';
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-26, -18, 52, 30, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Bandas doradas
+      ctx.fillStyle = '#d4af37';
+      ctx.fillRect(-16, -18, 5, 30);
+      ctx.fillRect(11, -18, 5, 30);
+
+      // Diamantes dentro del cofre
+      if (openProgress > 0) {
+        ctx.fillStyle = '#0f2d3d';
+        ctx.fillRect(-23, -20, 46, 8);
+        drawDiamond(-10, -22, 9, -0.2);
+        drawDiamond(2, -24, 11, 0.05);
+        drawDiamond(13, -21, 8.5, 0.25);
+      }
+
+      // Tapa abriéndose
+      ctx.save();
+      ctx.translate(-26, -18);
+      ctx.rotate(-openProgress * 1.15);
+      ctx.fillStyle = '#6f3e1e';
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(0, -14, 52, 14, [6, 6, 0, 0]);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#d4af37';
+      ctx.fillRect(10, -14, 5, 14);
+      ctx.fillRect(37, -14, 5, 14);
+      ctx.restore();
+
+      // Cerradura
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-4, -10, 8, 9);
+
+      // Diamantes secundarios flotando sobre el cofre
+      if (openProgress > 0.25) {
+        const dProg = Math.min((openProgress - 0.25) / 0.75, 1);
+        const diamonds = [
+          { dx: -26, dy: -52, s: 11, phase: 0.3, rot: -0.25 },
+          { dx: 28, dy: -56, s: 11.5, phase: 2.5, rot: 0.28 },
+          { dx: -14, dy: -82, s: 10, phase: 3.1, rot: -0.15 },
+          { dx: 18, dy: -78, s: 10.5, phase: 4.0, rot: 0.2 }
+        ];
+        diamonds.forEach((d) => {
+          const curX = d.dx * dProg;
+          const curY = -18 + (d.dy + 18) * dProg + Math.sin(time * 3 + d.phase) * 4;
+          drawDiamond(curX, curY, d.s * (0.4 + 0.6 * dProg), d.rot + Math.sin(time * 2 + d.phase) * 0.12);
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function drawPirateShip(x, y, time, revealAlpha, chestEmerge, chestOpen) {
+      ctx.save();
+      const bob = Math.sin(time * 1.6) * 5;
+      ctx.translate(x, y + bob);
+
+      if (revealAlpha > 0) {
+        const glow = ctx.createRadialGradient(0, -60, 10, 0, -60, 200);
+        glow.addColorStop(0, `rgba(0, 230, 118, ${0.24 * revealAlpha})`);
+        glow.addColorStop(0.55, `rgba(14, 165, 233, ${0.12 * revealAlpha})`);
+        glow.addColorStop(1, 'rgba(0, 230, 118, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, -60, 200, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mástiles
+      ctx.fillStyle = '#3b2416';
+      ctx.fillRect(-35, -165, 9, 130);
+      ctx.fillRect(35, -195, 10, 160);
+
+      // Velas
+      ctx.fillStyle = '#e2d9c5';
+      ctx.beginPath();
+      ctx.moveTo(-30, -155);
+      ctx.quadraticCurveTo(5, -125, -30, -85);
+      ctx.lineTo(-80, -90);
+      ctx.quadraticCurveTo(-55, -125, -80, -150);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(40, -180);
+      ctx.quadraticCurveTo(90, -140, 40, -88);
+      ctx.lineTo(-22, -92);
+      ctx.quadraticCurveTo(10, -135, -22, -172);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bandera
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(45, -195, 42, 22);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(66, -184, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cofre emergiendo desde la cubierta del barco
+      drawTreasureChest(-6, -42, time, chestEmerge, chestOpen);
+
+      // Casco
+      ctx.fillStyle = '#4e2f1d';
+      ctx.beginPath();
+      ctx.moveTo(-115, -35);
+      ctx.lineTo(125, -35);
+      ctx.lineTo(95, 20);
+      ctx.lineTo(-85, 20);
+      ctx.closePath();
+      ctx.fill();
+
+      // Borde dorado
+      ctx.strokeStyle = '#c89d54';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-110, -28);
+      ctx.lineTo(120, -28);
+      ctx.stroke();
+
+      // Luces del casco
+      ctx.fillStyle = '#facc15';
+      for (let i = -65; i <= 55; i += 30) {
+        ctx.beginPath();
+        ctx.arc(i, -8, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // Rocas traseras + plataforma con efecto 3D facetado
+    function drawRocksBack() {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 230, 118, 0.22)';
+      ctx.shadowBlur = 22;
+
+      const g1 = ctx.createLinearGradient(0, 240, 150, 390);
+      g1.addColorStop(0, '#10b981');
+      g1.addColorStop(1, '#064e3b');
+      drawFacet([[0, 330], [115, 245], [140, 345]], g1);
+
+      const g2 = ctx.createLinearGradient(115, 245, 245, 340);
+      g2.addColorStop(0, '#34d399');
+      g2.addColorStop(1, '#0f766e');
+      drawFacet([[115, 245], [225, 285], [140, 345]], g2);
+
+      const g3 = ctx.createLinearGradient(140, 345, 295, 320);
+      g3.addColorStop(0, '#14b8a6');
+      g3.addColorStop(1, '#0369a1');
+      drawFacet([[225, 285], [295, 340], [140, 345]], g3);
+
+      const g4 = ctx.createLinearGradient(225, 285, 355, 405);
+      g4.addColorStop(0, '#38bdf8');
+      g4.addColorStop(1, '#0c4a6e');
+      drawFacet([[225, 285], [340, 395], [295, 340]], g4);
+
+      const g5 = ctx.createLinearGradient(0, 330, 140, 420);
+      g5.addColorStop(0, '#047857');
+      g5.addColorStop(1, '#0b2f44');
+      drawFacet([[0, 330], [140, 345], [110, 420], [0, 420]], g5);
+
+      const g6 = ctx.createLinearGradient(140, 345, 340, 420);
+      g6.addColorStop(0, '#0d9488');
+      g6.addColorStop(1, '#082f49');
+      drawFacet([[140, 345], [295, 340], [340, 395], [110, 420]], g6);
+
+      ctx.restore();
+
+      drawFacet([[0, 410], [160, 402], [115, 470], [0, 465]], '#0f766e', 'rgba(110, 231, 183, 0.35)');
+      drawFacet([[160, 402], [315, 405], [260, 475], [115, 470]], '#0e7490', 'rgba(103, 232, 249, 0.38)');
+      drawFacet([[315, 405], [398, 452], [350, 540], [260, 475]], '#0369a1', 'rgba(125, 211, 252, 0.32)');
+      drawFacet([[0, 465], [115, 470], [85, 540], [0, 540]], '#064e3b', 'rgba(52, 211, 153, 0.25)');
+      drawFacet([[115, 470], [260, 475], [210, 540], [85, 540]], '#0c4a6e', 'rgba(56, 189, 248, 0.22)');
+      drawFacet([[260, 475], [350, 540], [210, 540]], '#082f49', 'rgba(56, 189, 248, 0.25)');
+    }
+
+    // Roca delantera cristalina 3D
+    function drawRocksForeground() {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 230, 118, 0.35)';
+      ctx.shadowBlur = 20;
+
+      const f1 = ctx.createLinearGradient(0, 290, 95, 410);
+      f1.addColorStop(0, '#4ade80');
+      f1.addColorStop(0.55, '#10b981');
+      f1.addColorStop(1, '#065f46');
+      drawFacet([[0, 345], [82, 286], [70, 398]], f1, 'rgba(209, 250, 229, 0.6)', 1.4);
+
+      const f2 = ctx.createLinearGradient(82, 286, 155, 365);
+      f2.addColorStop(0, '#5eead4');
+      f2.addColorStop(0.6, '#0891b2');
+      f2.addColorStop(1, '#0e7490');
+      drawFacet([[82, 286], [156, 352], [70, 398]], f2, 'rgba(207, 250, 254, 0.55)', 1.4);
+
+      const f3 = ctx.createLinearGradient(70, 398, 200, 540);
+      f3.addColorStop(0, '#0284c7');
+      f3.addColorStop(1, '#082f49');
+      drawFacet([[156, 352], [198, 540], [70, 398]], f3, 'rgba(125, 211, 252, 0.4)', 1.2);
+
+      const f4 = ctx.createLinearGradient(0, 345, 70, 540);
+      f4.addColorStop(0, '#059669');
+      f4.addColorStop(1, '#0b1e2d');
+      drawFacet([[0, 345], [70, 398], [0, 540]], f4, 'rgba(110, 231, 183, 0.28)', 1.2);
+
+      const f5 = ctx.createLinearGradient(0, 540, 198, 540);
+      f5.addColorStop(0, '#064e3b');
+      f5.addColorStop(0.5, '#0c4a6e');
+      f5.addColorStop(1, '#051929');
+      drawFacet([[70, 398], [198, 540], [0, 540]], f5, 'rgba(56, 189, 248, 0.3)', 1.2);
+
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(82, 286);
+      ctx.lineTo(70, 398);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Pico de minero con mango de madera y cabeza metálica de doble punta
+    function drawMinerPickaxeAt(x, y, angle, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      // Mango de madera
+      ctx.fillStyle = '#854d0e';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-2.5, -24, 5, 36, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Casquillo metálico
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(-3.5, -25, 7, 5);
+
+      // Punta izquierda
+      ctx.fillStyle = '#67e8f9';
+      ctx.strokeStyle = '#0e7490';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-2, -26);
+      ctx.quadraticCurveTo(-13, -25, -22, -14);
+      ctx.quadraticCurveTo(-11, -19, -2, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Punta derecha
+      ctx.fillStyle = '#a5f3fc';
+      ctx.beginPath();
+      ctx.moveTo(2, -26);
+      ctx.quadraticCurveTo(13, -25, 22, -14);
+      ctx.quadraticCurveTo(11, -19, 2, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Filo brillante
+      ctx.strokeStyle = 'rgba(240, 249, 255, 0.9)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-20, -15);
+      ctx.quadraticCurveTo(0, -27, 20, -15);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawLegoCharacter(x, y, options) {
+      const { walkPhase, surprised, jumpOffset, facing, hasPickaxe, holdingDiamond } = options;
+      ctx.save();
+      ctx.translate(x, y - jumpOffset);
+      ctx.scale(facing, 1);
+
+      const legSwing = Math.sin(walkPhase) * 9;
+      const armSwing = Math.sin(walkPhase + Math.PI) * 11;
+
+      // Piernas
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(-13 + legSwing * 0.4, -22, 11, 22);
+      ctx.fillRect(2 - legSwing * 0.4, -22, 11, 22);
+
+      // Torso
+      ctx.fillStyle = '#00c853';
+      ctx.fillRect(-16, -54, 32, 32);
+      ctx.fillStyle = '#065f46';
+      ctx.fillRect(-4, -54, 8, 32);
+
+      // Brazo izquierdo (sostiene el diamante cuando llega a sus manos)
+      ctx.save();
+      ctx.translate(-16, -48);
+      ctx.rotate(holdingDiamond ? -1.15 : (surprised ? -2.3 : armSwing * 0.04));
+      ctx.fillStyle = '#00c853';
+      ctx.fillRect(-9, 0, 9, 22);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(-4.5, 24, 5, 0, Math.PI * 2);
+      ctx.fill();
+      if (holdingDiamond) {
+        drawDiamond(-4.5, 22, 14, -0.15);
+      }
+      ctx.restore();
+
+      // Brazo derecho (sostiene el pico mientras lo tenga)
+      ctx.save();
+      ctx.translate(16, -48);
+      ctx.rotate(hasPickaxe ? (surprised ? -1.95 : -0.65 - armSwing * 0.04) : (0.55 + armSwing * 0.04));
+      ctx.fillStyle = '#00c853';
+      ctx.fillRect(0, 0, 9, 22);
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(4.5, 24, 5, 0, Math.PI * 2);
+      ctx.fill();
+      if (hasPickaxe) {
+        drawMinerPickaxeAt(4.5, 23, -0.42, 1);
+      }
+      ctx.restore();
+
+      // Cabeza
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.roundRect(-14, -84, 28, 28, 6);
+      ctx.fill();
+
+      ctx.fillRect(-6, -90, 12, 6);
+
+      // Gorra
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.roundRect(-15, -90, 30, 10, 4);
+      ctx.fill();
+      ctx.fillRect(-4, -84, 20, 4);
+
+      // Ojos
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-5, -72, surprised ? 3.2 : 2.3, 0, Math.PI * 2);
+      ctx.arc(6, -72, surprised ? 3.2 : 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Boca
+      if (surprised) {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(1, -63, 4.5, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(1, -66, 5, 0.2, Math.PI - 0.2);
+        ctx.stroke();
+      }
+
+      // Signo de asombro
+      if (surprised) {
+        ctx.save();
+        ctx.translate(0, -118 - Math.sin(t * 10) * 4);
+        ctx.fillStyle = '#00e676';
+        ctx.font = 'bold 34px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0, 230, 118, 0.7)';
+        ctx.shadowBlur = 12;
+        ctx.fillText('!', 0, 0);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawFog(fogOpacity) {
+      if (fogOpacity <= 0) return;
+      ctx.save();
+      const grad = ctx.createRadialGradient(640, 290, 30, 640, 290, 290);
+      grad.addColorStop(0, `rgba(148, 163, 184, ${0.88 * fogOpacity})`);
+      grad.addColorStop(0.65, `rgba(15, 23, 42, ${0.72 * fogOpacity})`);
+      grad.addColorStop(1, 'rgba(10, 15, 28, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(340, 40, 620, 440);
+      ctx.restore();
+    }
+
+    function loop(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      t += dt;
+
+      // 0.0s - 2.6s: camina hacia las rocas y se asoma
+      const walkOutProg = Math.min(t / 2.6, 1);
+
+      // 4.7s - 5.85s: un diamante vuela desde el barco hasta las manos del personaje
+      const diamondFlyProg = Math.max(0, Math.min((t - 4.7) / 1.15, 1));
+      const holdingDiamond = t >= 5.85;
+
+      // 5.95s: larga el pico al suelo y corre hacia la izquierda (adentro de la mina)
+      const droppedPickaxe = t >= 5.95;
+      const runBackProg = Math.max(0, Math.min((t - 6.0) / 1.65, 1));
+
+      let charX = 75 + walkOutProg * 195;
+      let facing = 1;
+      let walkPhase = walkOutProg < 1 ? t * 10 : 0;
+
+      if (t >= 6.0) {
+        facing = -1;
+        charX = 270 - runBackProg * 235;
+        walkPhase = runBackProg < 1 ? t * 16 : 0;
+      }
+
+      const revealProgress = Math.max(0, Math.min((t - 2.2) / 1.4, 1));
+      const fogOpacity = 1 - revealProgress;
+      const surprised = t >= 3.2 && t < 5.95;
+
+      const chestEmerge = Math.max(0, Math.min((t - 3.6) / 0.9, 1));
+      const chestOpen = Math.max(0, Math.min((t - 4.35) / 0.85, 1));
+
+      let jumpOffset = 0;
+      if (t >= 3.2 && t <= 3.75) {
+        const j = (t - 3.2) / 0.55;
+        jumpOffset = Math.sin(j * Math.PI) * 34;
+      }
+
+      drawSkyAndSea(t);
+      drawPirateShip(650, 355, t, revealProgress, chestEmerge, chestOpen);
+      drawFog(fogOpacity);
+      drawRocksBack();
+
+      // Pico soltado en el suelo cuando empieza a correr
+      if (droppedPickaxe) {
+        const dropFall = Math.min((t - 5.95) / 0.25, 1);
+        const pickY = 398 + dropFall * 14;
+        drawMinerPickaxeAt(284, pickY, 1.35, 0.95);
+      }
+
+      drawLegoCharacter(charX, 408, {
+        walkPhase,
+        surprised,
+        jumpOffset,
+        facing,
+        hasPickaxe: !droppedPickaxe,
+        holdingDiamond
+      });
+
+      // Diamante volando desde el cofre del barco hasta las manos del personaje
+      if (diamondFlyProg > 0 && !holdingDiamond) {
+        const startX = 644;
+        const startY = 290;
+        const targetX = charX - 21;
+        const targetY = 382 - jumpOffset;
+        const arc = Math.sin(diamondFlyProg * Math.PI) * 65;
+        const dx = startX + (targetX - startX) * diamondFlyProg;
+        const dy = startY + (targetY - startY) * diamondFlyProg - arc;
+        drawDiamond(dx, dy, 13.5, diamondFlyProg * Math.PI * 2);
+      }
+
+      // Roca delantera que tapa al muñeco al meterse adentro de la mina
+      drawRocksForeground();
+
+      animationId = requestAnimationFrame(loop);
+    }
+
+    animationId = requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
