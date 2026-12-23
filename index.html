@@ -27,6 +27,106 @@
       transform: scale(1.16) rotate(6deg);
       filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.85));
     }
+
+    /* ===== Decoración Navideña (onda El Balcón) ===== */
+    .xmas-garland-bar {
+      position: relative;
+      width: 100%;
+      height: 26px;
+      overflow: hidden;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(16, 48, 28, 0.45) 0%, transparent 100%);
+      z-index: 5;
+    }
+
+    .xmas-garland-bar svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @keyframes xmasTwinkle {
+      0%, 100% { opacity: 0.95; filter: drop-shadow(0 0 5px #ffd966); }
+      50% { opacity: 0.45; filter: drop-shadow(0 0 2px #ffae42); }
+    }
+
+    .xmas-light {
+      animation: xmasTwinkle 2.4s ease-in-out infinite;
+    }
+    .xmas-light.l2 { animation-delay: 0.6s; }
+    .xmas-light.l3 { animation-delay: 1.2s; }
+    .xmas-light.l4 { animation-delay: 1.8s; }
+
+    /* Contenedor de Papá Noel + esferas en la tarjeta del hero */
+    .hero-card {
+      position: relative;
+      overflow: visible !important;
+    }
+
+    .xmas-balcony-scene {
+      position: absolute;
+      top: -68px;
+      right: 14px;
+      width: 120px;
+      height: 92px;
+      pointer-events: none;
+      z-index: 10;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    .xmas-bauble-swing {
+      transform-origin: top center;
+      animation: xmasSwing 4.2s ease-in-out infinite;
+    }
+
+    @keyframes xmasSwing {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+
+    /* Cinta festiva sutil en la esquina superior del footer */
+    .xmas-gift-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 8px;
+      font-size: 0.85em;
+      opacity: 0.9;
+    }
+
+    /* Nieve sutil */
+    .xmas-snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+
+    .xmas-flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: rgba(255, 252, 240, 0.65);
+      box-shadow: 0 0 4px rgba(255, 238, 173, 0.45);
+      animation: xmasSnowFall linear infinite;
+    }
+
+    @keyframes xmasSnowFall {
+      0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+      15% { opacity: 0.8; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(105vh) translateX(28px); opacity: 0; }
+    }
+
+    @media (max-width: 768px) {
+      .xmas-balcony-scene {
+        top: -54px;
+        right: 6px;
+        width: 96px;
+        height: 74px;
+      }
+    }
   </style>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-F527CE1F1W"></script>
   <script>
@@ -37,7 +137,39 @@
   </script>
 </head>
 <body>
+  <!-- Nieve sutil -->
+  <div class="xmas-snow-container" id="xmasSnow" aria-hidden="true"></div>
+
   <div class="brand-top-bar" aria-hidden="true"></div>
+
+  <!-- Guirnalda navideña con luces cálidas -->
+  <div class="xmas-garland-bar" aria-hidden="true">
+    <svg viewBox="0 0 1200 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Cable y guirnalda de pino -->
+      <path d="M0,4 Q100,24 200,4 T400,4 T600,4 T800,4 T1000,4 T1200,4" fill="none" stroke="#1e5631" stroke-width="5" stroke-linecap="round" />
+      <path d="M0,4 Q100,24 200,4 T400,4 T600,4 T800,4 T1000,4 T1200,4" fill="none" stroke="#2d7a46" stroke-width="2" stroke-dasharray="6 4" />
+      <!-- Luces cálidas -->
+      <circle class="xmas-light" cx="60" cy="12" r="3.2" fill="#ffe680" />
+      <circle class="xmas-light l2" cx="140" cy="12" r="3" fill="#ffcf56" />
+      <circle class="xmas-light l3" cx="260" cy="12" r="3.2" fill="#ffe680" />
+      <circle class="xmas-light l4" cx="340" cy="12" r="3" fill="#ffcf56" />
+      <circle class="xmas-light" cx="460" cy="12" r="3.2" fill="#ffe680" />
+      <circle class="xmas-light l2" cx="540" cy="12" r="3" fill="#ffcf56" />
+      <circle class="xmas-light l3" cx="660" cy="12" r="3.2" fill="#ffe680" />
+      <circle class="xmas-light l4" cx="740" cy="12" r="3" fill="#ffcf56" />
+      <circle class="xmas-light" cx="860" cy="12" r="3.2" fill="#ffe680" />
+      <circle class="xmas-light l2" cx="940" cy="12" r="3" fill="#ffcf56" />
+      <circle class="xmas-light l3" cx="1060" cy="12" r="3.2" fill="#ffe680" />
+      <circle class="xmas-light l4" cx="1140" cy="12" r="3" fill="#ffcf56" />
+      <!-- Esferitas rojas chiquitas en los picos -->
+      <circle cx="200" cy="9" r="3.8" fill="#b91c1c" />
+      <circle cx="600" cy="9" r="3.8" fill="#b91c1c" />
+      <circle cx="1000" cy="9" r="3.8" fill="#b91c1c" />
+      <circle cx="400" cy="9" r="3.4" fill="#f5f0e6" />
+      <circle cx="800" cy="9" r="3.4" fill="#f5f0e6" />
+    </svg>
+  </div>
+
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand-group">
@@ -106,6 +238,56 @@
         </div>
 
         <div class="hero-card" aria-label="Performance highlights">
+          <!-- Papá Noel, esferas roja/blanca y regalo estilo las fotos del balcón -->
+          <div class="xmas-balcony-scene" aria-hidden="true">
+            <svg viewBox="0 0 130 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Ramita de pino detrás -->
+              <path d="M18 76 Q62 62 118 78" stroke="#1e5631" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="30" cy="70" r="2.2" fill="#ffe680" class="xmas-light"/>
+              <circle cx="96" cy="70" r="2.2" fill="#ffe680" class="xmas-light l2"/>
+
+              <!-- Esfera blanca con detalles -->
+              <circle cx="24" cy="76" r="10.5" fill="#f5f1e6" stroke="#d9cbb0" stroke-width="1"/>
+              <path d="M16 74 Q24 68 32 74 M17 80 Q24 85 31 80" stroke="#c8b48a" stroke-width="1.2" fill="none"/>
+
+              <!-- Esfera roja con diseño blanco -->
+              <circle cx="42" cy="80" r="10" fill="#a8242c" stroke="#7d161d" stroke-width="1"/>
+              <path d="M34 78 Q42 73 50 78 M35 83 Q42 87 49 83" stroke="#f5ebe0" stroke-width="1.1" stroke-dasharray="2.5 2" fill="none"/>
+
+              <!-- Muñeco de Papá Noel -->
+              <g class="xmas-bauble-swing" style="transform-origin: 72px 20px;">
+                <!-- Gorro estampado rojo y blanco -->
+                <path d="M56 32 Q62 10 80 8 Q83 18 78 32 Z" fill="#a8242c"/>
+                <path d="M59 23 L78 21 M63 16 L79 14" stroke="#f5ebe0" stroke-width="2" stroke-dasharray="3 2.5"/>
+                <circle cx="81" cy="9" r="3.5" fill="#f5ebe0"/>
+                <!-- Borde del gorro -->
+                <rect x="54" y="29" width="26" height="6" rx="3" fill="#f5ebe0"/>
+                <!-- Cara -->
+                <ellipse cx="67" cy="40" rx="11" ry="8" fill="#f2d5be"/>
+                <circle cx="63" cy="39" r="1.4" fill="#2b211a"/>
+                <circle cx="71" cy="39" r="1.4" fill="#2b211a"/>
+                <circle cx="67" cy="42.5" r="2.2" fill="#e6b89c"/>
+                <!-- Barba esponjosa -->
+                <path d="M55 42 Q55 56 67 57 Q79 56 79 42 Q74 46 67 45 Q60 46 55 42 Z" fill="#f5f1e6"/>
+                <!-- Cuerpo y chaleco -->
+                <rect x="57" y="54" width="20" height="16" rx="6" fill="#2b2b2b"/>
+                <rect x="55" y="65" width="24" height="8" rx="4" fill="#a8242c"/>
+                <rect x="55" y="63" width="24" height="3.5" rx="1.5" fill="#f5ebe0"/>
+                <!-- Botitas rojas -->
+                <ellipse cx="62" cy="76" rx="5.5" ry="4" fill="#a8242c"/>
+                <ellipse cx="73" cy="76" rx="5.5" ry="4" fill="#a8242c"/>
+              </g>
+
+              <!-- Regalito rojo con moño blanco -->
+              <g transform="translate(96, 56) rotate(8)">
+                <rect x="0" y="0" width="20" height="20" rx="2" fill="#b91c1c" stroke="#7f1d1d" stroke-width="0.8"/>
+                <rect x="8.5" y="0" width="3" height="20" fill="#f5f1e6"/>
+                <rect x="0" y="8.5" width="20" height="3" fill="#f5f1e6"/>
+                <path d="M10 0 C4 -6 2 0 10 0 C18 -6 16 0 10 0" fill="#f5f1e6"/>
+              </g>
+            </svg>
+          </div>
+
           <div class="metric-item border-green">
             <span class="metric-value text-gradient">+140%</span>
             <span class="metric-label" data-i18n="metricOne">Average ROAS Lift After Account Restructure</span>
@@ -278,9 +460,28 @@
         <span class="brand-text">Karabel</span>
       </a>
       <span data-i18n="footerCopy">© 2026 Karabel Digital Marketing Agency. All rights reserved.</span>
+      <span class="xmas-gift-accent" aria-hidden="true">🎄 ¡Felices Fiestas!</span>
     </div>
   </footer>
 
+  <script>
+    // Generador liviano de nieve sutil
+    (function () {
+      const container = document.getElementById('xmasSnow');
+      if (!container) return;
+      for (let i = 0; i < 24; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'xmas-flake';
+        const size = Math.random() * 3.5 + 2;
+        flake.style.width = size + 'px';
+        flake.style.height = size + 'px';
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.animationDuration = (Math.random() * 8 + 7) + 's';
+        flake.style.animationDelay = (Math.random() * 8) + 's';
+        container.appendChild(flake);
+      }
+    })();
+  </script>
   <script src="script.js"></script>
   <!-- Start of HubSpot Embed Code -->
 <script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/52467766.js"></script>
